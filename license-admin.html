@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamForge License Admin — Richard Lukeman | +2347030518468</title>
+  <style>
+    body{margin:0;background:#111;color:#eee;font-family:Segoe UI,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}
+    .box{width:min(760px,100%);background:#1f1f1f;border:1px solid #333;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0008}
+    header{background:#2a2a2a;border-bottom:1px solid #333;padding:18px 22px}
+    h1{font-size:20px;margin:0}.dev{font-size:12px;color:#999;margin-top:4px}
+    main{padding:22px;display:grid;gap:16px}label{display:grid;gap:6px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:.08em}
+    input,textarea,select{background:#2b2b2b;color:white;border:1px solid #111;border-radius:8px;padding:10px;font:13px Consolas,monospace;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#3d6ea8}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    button{border:0;border-radius:8px;background:#3d6ea8;color:white;padding:12px 18px;font-weight:700;cursor:pointer}button:hover{background:#4a7bb8}
+    .warn{background:#2a1c10;border:1px solid #66431b;color:#e0b66c;border-radius:8px;padding:10px;font-size:12px;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <header>
+      <h1>StreamForge License Admin</h1>
+      <div class="dev" style="color: #2fd273; font-weight: 600; margin-top: 6px;">
+        [Richard Lukeman | +2347030518468] designed this software for churches. Send a DM.
+      </div>
+    </header>
+    <main>
+      <div class="warn">Keep this generator private. Create machine-locked keys with a user's Computer ID, or use Universal Unlock only for emergency admin access.</div>
+      <div class="row">
+        <label>User / Church / Client<input id="user" placeholder="e.g. RCCG Media Team" /></label>
+        <label>Computer ID<input id="machine" placeholder="Paste computer ID here" /></label>
+      </div>
+      <div class="row">
+        <label>Expiry<select id="expiry"><option value="0">Never</option><option value="30">30 days</option><option value="365">1 year</option><option value="730">2 years</option></select></label>
+        <label><span>Universal Unlock</span><select id="universal"><option value="no">No — lock to computer</option><option value="yes">Yes — works anywhere</option></select></label>
+      </div>
+      <label>Notes<input id="notes" placeholder="Optional" /></label>
+      <button id="gen">Generate License Key</button>
+      <label>License Key<textarea id="out" rows="7" readonly></textarea></label>
+    </main>
+  </div>
+  <script>
+    const SALT = "SF-RLL-2026-OFFLINE-LICENSE-V1-3C57F5E1";
+    const enc = new TextEncoder();
+    function b64(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")}
+    async function sha(t){return b64(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(t))))}
+    async function token(payload){const body=b64(enc.encode(JSON.stringify(payload)));const sig=await sha(`${body}.${SALT}`);return `SFS.${body}.${sig}`}
+    document.getElementById("gen").onclick = async () => {
+      const days = Number(document.getElementById("expiry").value);
+      const universal = document.getElementById("universal").value === "yes";
+      const payload = {
+        app:"streamforge-studio",
+        user: document.getElementById("user").value.trim() || "Licensed User",
+        machine: universal ? "*" : document.getElementById("machine").value.trim().toUpperCase(),
+        issuedAt: Date.now(),
+        expiresAt: days ? Date.now() + days*86400000 : undefined,
+        universal,
+        notes: document.getElementById("notes").value.trim() || undefined,
+      };
+      if(!universal && !payload.machine){alert("Computer ID is required for a normal key.");return;}
+      document.getElementById("out").value = await token(payload);
+      navigator.clipboard?.writeText(document.getElementById("out").value).catch(()=>{});
+    };
+  </script>
+</body>
+</html>
